@@ -1,0 +1,41 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #c45c26;
+  --color-secondary: #1f3d2b;
+  --font-inter: "Inter", system-ui, sans-serif;
+  --font-jakarta: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-brand: var(--font-jakarta);
+  --app-paper: #f6efe4;
+  --app-ink: #1c1410;
+  --app-muted: #7a6a5d;
+  color-scheme: light;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: #1a1210;
+  color: var(--app-ink);
+  font-family: var(--font-brand);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+button,
+select,
+textarea {
+  font: inherit;
+}
+
+.screen {
+  @apply flex min-h-full flex-col px-5 pb-6;
+}

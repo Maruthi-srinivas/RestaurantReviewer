@@ -1,0 +1,5 @@
+name,phone,birthday,favorite_dish,consent,visit_date,amount,items
+Ravi Kumar,9845099001,1984-02-11,Chicken 65,yes,2026-08-01,640,"Chicken 65, Naan"
+Ravi Kumar,9845099001,1984-02-11,Chicken 65,yes,2026-08-18,720,"Biryani"
+New Guest,9845099002,,Masala dosa,yes,2026-08-20,280,Masala dosa
+Bad Row,123,1990-01-01,Tea,yes,2026-08-20,100,Tea
