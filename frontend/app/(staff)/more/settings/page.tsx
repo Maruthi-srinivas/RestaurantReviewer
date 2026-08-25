@@ -25,22 +25,35 @@ export default function SettingsPage() {
     primary_color: r?.primary_color || "#C45C26",
     secondary_color: r?.secondary_color || "#1F3D2B",
     font_choice: r?.font_choice || "plus-jakarta",
+    timezone: r?.timezone || "Asia/Kolkata",
+    high_spender_threshold: String(r?.high_spender_threshold ?? 5000),
+    quiet_hours_start: r?.quiet_hours_start || "",
+    quiet_hours_end: r?.quiet_hours_end || "",
   });
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState("");
+  const [error, setError] = useState("");
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setSaved("");
+    setError("");
     try {
       const updated = await api<Restaurant>("/api/v1/restaurants/me", {
         method: "PATCH",
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          high_spender_threshold: Number(form.high_spender_threshold) || 5000,
+          quiet_hours_start: form.quiet_hours_start || null,
+          quiet_hours_end: form.quiet_hours_end || null,
+        }),
       });
       applyTheme(updated);
       await refresh();
       setSaved("Saved.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save");
     } finally {
       setBusy(false);
     }
@@ -94,6 +107,44 @@ export default function SettingsPage() {
             onChange={(e) => setForm({ ...form, business_phone: e.target.value })}
           />
         </label>
+        <label className="text-xs text-muted">
+          Timezone
+          <input
+            className="mt-1 min-h-12 w-full rounded-2xl border border-ink/10 bg-white px-4"
+            value={form.timezone}
+            onChange={(e) => setForm({ ...form, timezone: e.target.value })}
+          />
+        </label>
+        <label className="text-xs text-muted">
+          High spender threshold (₹)
+          <input
+            type="number"
+            min="0"
+            className="mt-1 min-h-12 w-full rounded-2xl border border-ink/10 bg-white px-4"
+            value={form.high_spender_threshold}
+            onChange={(e) => setForm({ ...form, high_spender_threshold: e.target.value })}
+          />
+        </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="text-xs text-muted">
+            Quiet from
+            <input
+              type="time"
+              className="mt-1 min-h-12 w-full rounded-2xl border border-ink/10 bg-white px-4"
+              value={form.quiet_hours_start}
+              onChange={(e) => setForm({ ...form, quiet_hours_start: e.target.value })}
+            />
+          </label>
+          <label className="text-xs text-muted">
+            Quiet until
+            <input
+              type="time"
+              className="mt-1 min-h-12 w-full rounded-2xl border border-ink/10 bg-white px-4"
+              value={form.quiet_hours_end}
+              onChange={(e) => setForm({ ...form, quiet_hours_end: e.target.value })}
+            />
+          </label>
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <label className="text-xs text-muted">
             Primary
@@ -132,6 +183,7 @@ export default function SettingsPage() {
           {busy ? "Saving…" : "Save style"}
         </button>
         {saved ? <p className="text-sm text-forest">{saved}</p> : null}
+        {error ? <p className="text-sm text-red-700">{error}</p> : null}
       </form>
     </div>
   );

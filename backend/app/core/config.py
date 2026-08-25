@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     seed_email: str = "owner@demo.local"
     seed_password: str = "DemoOwner123!"
     tz: str = "Asia/Kolkata"
+    whatsapp_webhook_verify_token: str = "change-me-whatsapp-verify"
+    whatsapp_graph_version: str = "v21.0"
 
 
 settings = Settings()

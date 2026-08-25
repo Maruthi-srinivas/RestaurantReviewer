@@ -10,7 +10,9 @@ import { api } from "@/lib/api";
 const LINKS = [
   { href: "/more/import", title: "Import guests", hint: "CSV or Excel from your POS" },
   { href: "/more/qr", title: "Table QR", hint: "Print for receipts and tables" },
-  { href: "/more/settings", title: "House style", hint: "Logo, colours, phone" },
+  { href: "/more/whatsapp", title: "WhatsApp", hint: "Connect the restaurant number" },
+  { href: "/more/coupons", title: "Redemptions", hint: "Live, stamped, and expired codes" },
+  { href: "/more/settings", title: "House style", hint: "Logo, colours, timezone, quiet hours" },
 ];
 
 export default function MorePage() {

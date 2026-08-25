@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, time
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -33,12 +33,16 @@ class RestaurantOut(BaseModel):
     tagline: str | None
     business_phone: str
     whatsapp_account_id: str | None
+    whatsapp_phone_number_id: str | None
+    whatsapp_connected: bool
     logo_url: str | None
     primary_color: str
     secondary_color: str
     font_choice: str | None
     timezone: str
     high_spender_threshold: float
+    quiet_hours_start: str | None
+    quiet_hours_end: str | None
 
     model_config = {"from_attributes": True}
 
@@ -48,11 +52,15 @@ class RestaurantUpdate(BaseModel):
     tagline: str | None = Field(default=None, max_length=180)
     business_phone: str | None = Field(default=None, min_length=8, max_length=32)
     whatsapp_account_id: str | None = None
+    whatsapp_phone_number_id: str | None = None
+    whatsapp_access_token: str | None = None
     primary_color: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     secondary_color: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     font_choice: str | None = Field(default=None, pattern=r"^(inter|source-serif|plus-jakarta)$")
     timezone: str | None = None
     high_spender_threshold: float | None = None
+    quiet_hours_start: str | None = None
+    quiet_hours_end: str | None = None
 
 
 class PublicRestaurantOut(BaseModel):
@@ -107,6 +115,7 @@ class CampaignOut(BaseModel):
     name: str
     offer: str
     rule_type: str
+    template_name: str | None
     config: dict
     is_active: bool
     sent_count: int = 0
@@ -118,7 +127,27 @@ class CampaignOut(BaseModel):
 class CampaignUpdate(BaseModel):
     is_active: bool | None = None
     offer: str | None = None
+    template_name: str | None = None
     config: dict | None = None
+
+
+class CampaignRunOut(BaseModel):
+    id: UUID
+    trigger: str
+    sent: int
+    skipped: int
+    failed: int
+    started_at: datetime
+    finished_at: datetime | None
+
+    model_config = {"from_attributes": True}
+
+
+class CampaignRunResult(BaseModel):
+    sent: int
+    skipped: int
+    failed: int
+    quiet_hours: bool = False
 
 
 class CouponOut(BaseModel):
@@ -130,6 +159,8 @@ class CouponOut(BaseModel):
     expires_at: datetime
     redeemed_at: datetime | None
     already_redeemed: bool = False
+    status: str | None = None
+    campaign_name: str | None = None
 
     model_config = {"from_attributes": True}
 
@@ -149,6 +180,24 @@ class ImportJobOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class CampaignAnalytics(BaseModel):
+    id: UUID
+    name: str
+    rule_type: str
+    sent: int
+    delivered: int
+    read: int
+    redeemed: int
+    redemption_rate: float
+    attributed_revenue: float
+
+
+class AnalyticsSeriesPoint(BaseModel):
+    date: date
+    sent: int
+    redeemed: int
+
+
 class AnalyticsOut(BaseModel):
     customer_count: int
     active_customers: int
@@ -158,6 +207,8 @@ class AnalyticsOut(BaseModel):
     coupons_redeemed: int
     attributed_revenue: float
     redemption_rate: float
+    campaigns: list[CampaignAnalytics] = []
+    series: list[AnalyticsSeriesPoint] = []
 
 
 class MessageOut(BaseModel):
@@ -168,6 +219,9 @@ class MessageOut(BaseModel):
     customer_name: str
     campaign_name: str
     offer: str
+    delivered_at: datetime | None = None
+    read_at: datetime | None = None
+    error_message: str | None = None
 
     model_config = {"from_attributes": True}
 
@@ -175,3 +229,9 @@ class MessageOut(BaseModel):
 class MeOut(BaseModel):
     user: UserOut
     restaurant: RestaurantOut
+
+
+def format_hhmm(value: time | None) -> str | None:
+    if value is None:
+        return None
+    return value.strftime("%H:%M")
