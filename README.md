@@ -1,3 +1,6 @@
+# use the readme file of Phase-2-dev branch and go accordingly
+# don't go according to this readme file for application setup
+
 # Table Return
 
 A multi-tenant restaurant retention platform. Guests join through a QR page. Existing customers come in from a POS CSV/Excel export. Campaigns send from **the restaurant's own WhatsApp number** (mocked in Phase 1).
