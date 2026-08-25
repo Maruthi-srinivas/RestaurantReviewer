@@ -1,3 +1,5 @@
+use this as readme file and go accordingly
+
 # Table Return — setup, run, and WhatsApp
 
 Bring restaurant guests back with WhatsApp offers from **the restaurant’s own number**. The POS stays; guests come in via CSV/Excel or a table QR.
@@ -150,3 +152,6 @@ Locally tunnel port 80 (ngrok / Cloudflare) and set `PUBLIC_URL` plus `WHATSAPP_
 Caddy `:80` → Next.js PWA + FastAPI. Postgres, Redis, Celery worker + beat, MinIO.
 
 If http://localhost fails: start Docker Desktop, free port 80, then `docker compose up`.
+
+
+use this as readme file and go accordingly
