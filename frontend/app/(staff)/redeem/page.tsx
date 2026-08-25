@@ -1,24 +1,30 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 import { AppHeader } from "@/components/AppHeader";
 import { useMe } from "@/components/StaffProvider";
 import { api } from "@/lib/api";
+import type { Coupon } from "@/lib/types";
 
-type RedeemResult = {
-  code: string;
-  offer: string;
-  customer_name: string;
-  already_redeemed: boolean;
-};
+type RedeemResult = Coupon;
 
 export default function RedeemPage() {
   const { me } = useMe();
   const [code, setCode] = useState("");
   const [result, setResult] = useState<RedeemResult | null>(null);
+  const [recent, setRecent] = useState<Coupon[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  async function loadRecent() {
+    const rows = await api<Coupon[]>("/api/v1/coupons?status=redeemed&limit=8");
+    setRecent(rows);
+  }
+
+  useEffect(() => {
+    loadRecent().catch(() => undefined);
+  }, []);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -32,6 +38,7 @@ export default function RedeemPage() {
       });
       setResult(data);
       setCode("");
+      await loadRecent();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not redeem");
     } finally {
@@ -66,6 +73,18 @@ export default function RedeemPage() {
           <p className="mt-2 font-mono text-sm">{result.code}</p>
         </div>
       ) : null}
+      <h2 className="mb-2 mt-6 text-xs uppercase tracking-[0.16em] text-muted">Recent stamps</h2>
+      <div className="flex flex-col gap-2 pb-4">
+        {recent.map((c) => (
+          <div key={c.id} className="rounded-2xl bg-white px-4 py-3 text-sm ring-1 ring-ink/5">
+            <p className="font-medium">{c.customer_name}</p>
+            <p className="text-muted">
+              {c.code} · {c.offer}
+            </p>
+          </div>
+        ))}
+        {recent.length === 0 ? <p className="text-sm text-muted">No redemptions yet.</p> : null}
+      </div>
     </div>
   );
 }
